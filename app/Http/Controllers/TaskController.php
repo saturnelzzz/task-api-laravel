@@ -29,7 +29,27 @@ class TaskController extends Controller
  *     description="Items per page (1-100)",
  *     @OA\Schema(type="integer", minimum=1, maximum=100)
  *   ),
- *   @OA\Response(response=200, description="OK")
+ *   @OA\Response(
+ *     response=200,
+ *     description="OK",
+ *     @OA\JsonContent(
+ *       type="object",
+ *       @OA\Property(
+ *         property="data",
+ *         type="array",
+ *         @OA\Items(
+ *           type="object",
+ *           @OA\Property(property="id", type="integer", example=1),
+ *           @OA\Property(property="title", type="string", example="Buy milk"),
+ *           @OA\Property(property="status", type="string", example="pending"),
+ *           @OA\Property(property="created_at", type="string", example="2026-02-06T10:00:00.000000Z")
+ *         )
+ *       ),
+ *       @OA\Property(property="current_page", type="integer", example=1),
+ *       @OA\Property(property="per_page", type="integer", example=10),
+ *       @OA\Property(property="total", type="integer", example=1)
+ *     )
+ *   )
  * )
  */
     public function index(Request $request)
@@ -59,14 +79,39 @@ class TaskController extends Controller
  *   tags={"Tasks"},
  *   @OA\RequestBody(
  *     required=true,
- *     @OA\JsonContent(
- *       required={"title","status"},
- *       @OA\Property(property="title", type="string", example="Buy milk"),
- *       @OA\Property(property="status", type="string", enum={"pending","in_progress","done"}, example="pending")
+ *     @OA\MediaType(
+ *       mediaType="application/json",
+ *       @OA\Schema(
+ *         required={"title","status"},
+ *         @OA\Property(property="title", type="string", example="Buy milk"),
+ *         @OA\Property(property="status", type="string", enum={"pending","in_progress","done"}, example="pending")
+ *       )
  *     )
  *   ),
- *   @OA\Response(response=201, description="Created"),
- *   @OA\Response(response=422, description="Validation error")
+ *   @OA\Response(
+ *     response=201,
+ *     description="Created",
+ *     @OA\JsonContent(
+ *       type="object",
+ *       @OA\Property(
+ *         property="data",
+ *         type="object",
+ *         @OA\Property(property="id", type="integer", example=1),
+ *         @OA\Property(property="title", type="string", example="Buy milk"),
+ *         @OA\Property(property="status", type="string", example="pending"),
+ *         @OA\Property(property="created_at", type="string", example="2026-02-06T10:00:00.000000Z")
+ *       )
+ *     )
+ *   ),
+ *   @OA\Response(
+ *     response=422,
+ *     description="Validation error",
+ *     @OA\JsonContent(
+ *       type="object",
+ *       @OA\Property(property="message", type="string", example="The given data was invalid."),
+ *       @OA\Property(property="errors", type="object")
+ *     )
+ *   )
  * )
  */
     public function store(Request $request)
@@ -99,8 +144,29 @@ class TaskController extends Controller
  *     required=true,
  *     @OA\Schema(type="integer")
  *   ),
- *   @OA\Response(response=200, description="OK"),
- *   @OA\Response(response=404, description="Not found")
+ *   @OA\Response(
+ *     response=200,
+ *     description="OK",
+ *     @OA\JsonContent(
+ *       type="object",
+ *       @OA\Property(
+ *         property="data",
+ *         type="object",
+ *         @OA\Property(property="id", type="integer", example=1),
+ *         @OA\Property(property="title", type="string", example="Buy milk"),
+ *         @OA\Property(property="status", type="string", example="pending"),
+ *         @OA\Property(property="created_at", type="string", example="2026-02-06T10:00:00.000000Z")
+ *       )
+ *     )
+ *   ),
+ *   @OA\Response(
+ *     response=404,
+ *     description="Not found",
+ *     @OA\JsonContent(
+ *       type="object",
+ *       @OA\Property(property="message", type="string", example="Not found.")
+ *     )
+ *   )
  * )
  */
     public function show(int $id)
@@ -125,15 +191,47 @@ class TaskController extends Controller
  *   ),
  *   @OA\RequestBody(
  *     required=true,
- *     @OA\JsonContent(
- *       required={"title","status"},
- *       @OA\Property(property="title", type="string", example="Buy milk"),
- *       @OA\Property(property="status", type="string", enum={"pending","in_progress","done"}, example="done")
+ *     @OA\MediaType(
+ *       mediaType="application/json",
+ *       @OA\Schema(
+ *         required={"title","status"},
+ *         @OA\Property(property="title", type="string", example="Buy milk"),
+ *         @OA\Property(property="status", type="string", enum={"pending","in_progress","done"}, example="done")
+ *       )
  *     )
  *   ),
- *   @OA\Response(response=200, description="OK"),
- *   @OA\Response(response=404, description="Not found"),
- *   @OA\Response(response=422, description="Validation error")
+ *   @OA\Response(
+ *     response=200,
+ *     description="OK",
+ *     @OA\JsonContent(
+ *       type="object",
+ *       @OA\Property(
+ *         property="data",
+ *         type="object",
+ *         @OA\Property(property="id", type="integer", example=1),
+ *         @OA\Property(property="title", type="string", example="Buy milk"),
+ *         @OA\Property(property="status", type="string", example="done"),
+ *         @OA\Property(property="created_at", type="string", example="2026-02-06T10:00:00.000000Z")
+ *       )
+ *     )
+ *   ),
+ *   @OA\Response(
+ *     response=404,
+ *     description="Not found",
+ *     @OA\JsonContent(
+ *       type="object",
+ *       @OA\Property(property="message", type="string", example="Not found.")
+ *     )
+ *   ),
+ *   @OA\Response(
+ *     response=422,
+ *     description="Validation error",
+ *     @OA\JsonContent(
+ *       type="object",
+ *       @OA\Property(property="message", type="string", example="The given data was invalid."),
+ *       @OA\Property(property="errors", type="object")
+ *     )
+ *   )
  * )
  */
     public function update(Request $request, int $id)
@@ -161,8 +259,22 @@ class TaskController extends Controller
  *     required=true,
  *     @OA\Schema(type="integer")
  *   ),
- *   @OA\Response(response=200, description="Deleted"),
- *   @OA\Response(response=404, description="Not found")
+ *   @OA\Response(
+ *     response=200,
+ *     description="Deleted",
+ *     @OA\JsonContent(
+ *       type="object",
+ *       @OA\Property(property="message", type="string", example="deleted")
+ *     )
+ *   ),
+ *   @OA\Response(
+ *     response=404,
+ *     description="Not found",
+ *     @OA\JsonContent(
+ *       type="object",
+ *       @OA\Property(property="message", type="string", example="Not found.")
+ *     )
+ *   )
  * )
  */
     public function destroy(int $id)
